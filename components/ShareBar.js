@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import FacebookIcon from "@/components/FacebookIcon";
+import { useLanguage } from "@/components/LanguageProvider";
 import { facebookShareUrl, messengerShareUrl } from "@/lib/shareLinks";
 
 const buttonClass =
@@ -34,6 +35,7 @@ async function writeClipboard(url) {
 }
 
 export default function ShareBar({ url }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const appId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID || "";
   const facebook = facebookShareUrl(url);
@@ -56,7 +58,7 @@ export default function ShareBar({ url }) {
   };
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Хуваалцах">
+    <div className="mt-5 flex flex-wrap items-center gap-2" aria-label={t("share.label")}>
       <a
         href={facebook}
         target="_blank"
@@ -76,10 +78,10 @@ export default function ShareBar({ url }) {
         Messenger
       </a>
       <button type="button" onClick={copyLink} className={buttonClass}>
-        Холбоос хуулах
+        {t("share.copy")}
       </button>
       <span role="status" aria-live="polite" className="min-h-5 text-sm text-muted">
-        {copied ? "Хуулагдлаа" : ""}
+        {copied ? t("share.copied") : ""}
       </span>
     </div>
   );

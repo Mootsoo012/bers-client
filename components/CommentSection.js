@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { createComment, getComments } from "@/lib/api";
+import { EDITORIAL_TIME_ZONE } from "@/lib/articleMeta";
+import { commentCount } from "@/lib/i18n";
 
 function formatCommentDate(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-
-  return date.toLocaleString("mn-MN", {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: EDITORIAL_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
-  });
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const read = (type) => parts.find((part) => part.type === type)?.value || "";
+  const hour = read("hour") === "24" ? "00" : read("hour");
+  if (!read("year")) return "";
+  return `${read("year")}-${read("month")}-${read("day")} ${hour}:${read("minute")}`;
 }
 
 function initials(name = "") {
@@ -50,9 +58,11 @@ function CommentForm({
   onSubmit,
   onCancel,
   isPending,
-  submitLabel = "Илгээх",
+  submitLabel,
   compact = false,
 }) {
+  const { t } = useLanguage();
+  const sendLabel = submitLabel || t("comments.send");
   const fieldClass =
     "mt-1.5 w-full border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-accent";
 
@@ -64,19 +74,19 @@ function CommentForm({
       }`}
     >
       <label className="block text-sm font-medium text-ink-soft">
-        Таны нэр *
+        {t("comments.name")}
         <input
           required
           maxLength={80}
           className={fieldClass}
           value={authorName}
           onChange={(e) => onAuthorNameChange(e.target.value)}
-          placeholder="Нэрээ бичнэ үү"
+          placeholder={t("comments.namePlaceholder")}
         />
       </label>
 
       <label className="mt-3 block text-sm font-medium text-ink-soft">
-        {compact ? "Хариулт *" : "Сэтгэгдэл *"}
+        {compact ? t("comments.replyBody") : t("comments.body")}
         <textarea
           required
           rows={compact ? 3 : 4}
@@ -84,7 +94,7 @@ function CommentForm({
           className={fieldClass}
           value={body}
           onChange={(e) => onBodyChange(e.target.value)}
-          placeholder={compact ? "Хариултаа бичнэ үү..." : "Сэтгэгдлээ үлдээнэ үү..."}
+          placeholder={compact ? t("comments.replyPlaceholder") : t("comments.placeholder")}
         />
       </label>
 
@@ -95,7 +105,7 @@ function CommentForm({
             onClick={onCancel}
             className="px-3 py-2 text-sm text-muted hover:text-accent"
           >
-            Цуцлах
+            {t("comments.cancel")}
           </button>
         )}
         <button
@@ -103,7 +113,7 @@ function CommentForm({
           disabled={isPending}
           className="bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-deep disabled:opacity-60"
         >
-          {isPending ? "Илгээж байна..." : submitLabel}
+          {isPending ? t("comments.sending") : sendLabel}
         </button>
       </div>
     </form>
@@ -120,6 +130,7 @@ function CommentItem({
   onReplySubmit,
   isPending,
 }) {
+  const { t } = useLanguage();
   const isReplying = replyToId === comment.id;
 
   return (
@@ -156,7 +167,7 @@ function CommentItem({
               }}
               className="mt-3 text-xs font-semibold uppercase tracking-wide text-accent hover:underline"
             >
-              Хариулах
+              {t("comments.reply")}
             </button>
 
             {isReplying && (
@@ -173,7 +184,7 @@ function CommentItem({
                 onSubmit={(e) => onReplySubmit(e, comment.id)}
                 onCancel={() => setReplyToId(null)}
                 isPending={isPending}
-                submitLabel="Хариулах"
+                submitLabel={t("comments.reply")}
               />
             )}
           </div>
@@ -202,6 +213,7 @@ function CommentItem({
 }
 
 export default function CommentSection({ slug }) {
+  const { lang, t } = useLanguage();
   const [comments, setComments] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -229,7 +241,7 @@ export default function CommentSection({ slug }) {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message || "Сэтгэгдэл ачаалж чадсангүй");
+        setError(err.message || "comments.loadError");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -250,7 +262,7 @@ export default function CommentSection({ slug }) {
         setForm((p) => ({ ...p, body: "" }));
         setReplyForm((p) => ({ ...p, authorName: form.authorName }));
       } catch (err) {
-        setError(err.message || "Илгээж чадсангүй");
+        setError(err.message || "comments.sendError");
       }
     });
   };
@@ -272,7 +284,7 @@ export default function CommentSection({ slug }) {
           setForm((p) => ({ ...p, authorName: replyForm.authorName }));
         }
       } catch (err) {
-        setError(err.message || "Хариулт илгээж чадсангүй");
+        setError(err.message || "comments.replyError");
       }
     });
   };
@@ -280,8 +292,8 @@ export default function CommentSection({ slug }) {
   return (
     <section className="mt-10 border-t border-line pt-8">
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h2 className="section-title text-xl sm:text-2xl">Сэтгэгдэл</h2>
-        <p className="text-sm text-muted">{total} сэтгэгдэл</p>
+        <h2 className="section-title text-xl sm:text-2xl">{t("comments.title")}</h2>
+        <p className="text-sm text-muted">{commentCount(lang, total)}</p>
       </div>
 
       <CommentForm
@@ -295,13 +307,17 @@ export default function CommentSection({ slug }) {
         isPending={isPending && !replyToId}
       />
 
-      {error && <p className="mb-4 text-sm text-accent-deep">{error}</p>}
+      {error && (
+        <p className="mb-4 text-sm text-accent-deep">
+          {error.startsWith("comments.") ? t(error) : error}
+        </p>
+      )}
 
       {loading ? (
-        <p className="text-sm text-muted">Ачаалж байна...</p>
+        <p className="text-sm text-muted">{t("comments.loading")}</p>
       ) : comments.length === 0 ? (
         <p className="border border-dashed border-line bg-surface/50 px-4 py-8 text-center text-sm text-muted">
-          Одоогоор сэтгэгдэл байхгүй байна. Эхнийхийг үлдээнэ үү.
+          {t("comments.empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">

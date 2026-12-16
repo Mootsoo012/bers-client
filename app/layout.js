@@ -1,5 +1,6 @@
 import { Manrope, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { FOOTER_ABOUT } from "@/components/Footer";
 import {
   buildSiteGraph,
@@ -82,7 +83,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd) }}
         />
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

@@ -3,14 +3,11 @@ import { notFound } from "next/navigation";
 import NewsCard from "@/components/NewsCard";
 import PageShell from "@/components/PageShell";
 import StateChips from "@/components/StateChips";
+import { FoundCount, StateBlurb } from "@/components/L10n";
+import Tx from "@/components/Tx";
 import { getNewsList } from "@/lib/api";
 import { withoutDrafts } from "@/lib/newsVisibility";
-import {
-  articlesForState,
-  findState,
-  stateDescription,
-  statesWithArticles,
-} from "@/lib/usPlaces";
+import { articlesForState, findState, statesWithArticles } from "@/lib/usPlaces";
 
 export const dynamic = "force-dynamic";
 
@@ -46,11 +43,11 @@ export default async function StatePage({ params }) {
         className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted"
       >
         <Link href="/" className="transition hover:text-accent">
-          Нүүр
+          <Tx id="nav.home" />
         </Link>
         <span className="text-line">/</span>
         <Link href="/state" className="transition hover:text-accent">
-          Муж
+          <Tx id="nav.states" />
         </Link>
         <span className="text-line">/</span>
         <span>{place.name}</span>
@@ -63,16 +60,17 @@ export default async function StatePage({ params }) {
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {place.name}
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
-          {stateDescription(place)}
-        </p>
-        <p className="mt-3 text-sm text-muted">{articles.length} мэдээ олдлоо</p>
+        <StateBlurb
+          place={place}
+          className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg"
+        />
+        <FoundCount count={articles.length} className="mt-3 text-sm text-muted" />
         <StateChips states={places} activeSlug={place.slug} limit={12} />
       </header>
 
       {articles.length === 0 ? (
         <p className="mt-8 border border-line bg-surface/70 px-6 py-12 text-center text-muted">
-          Энэ муж дээр одоогоор мэдээ алга.
+          <Tx id="states.noneHere" />
         </p>
       ) : (
         <div className="mt-8 flex flex-col gap-5">

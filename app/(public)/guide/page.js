@@ -1,6 +1,8 @@
 import Link from "next/link";
 import NewsCard from "@/components/NewsCard";
 import PageShell from "@/components/PageShell";
+import { LocalizedRegion, TopicName } from "@/components/L10n";
+import Tx from "@/components/Tx";
 import { getNewsList } from "@/lib/api";
 import { withoutDrafts } from "@/lib/newsVisibility";
 import {
@@ -44,7 +46,8 @@ export default async function GuidePage({ searchParams }) {
     if (!group) {
       group = {
         id,
-        label: item.topic?.label || "Бусад заавар",
+        label: item.topic?.label || "",
+        topicId: item.topic?.id || "other",
         articles: [],
       };
       groups.push(group);
@@ -56,20 +59,19 @@ export default async function GuidePage({ searchParams }) {
     <PageShell>
       <header className="mb-8 animate-fade-up border-b border-line/70 pb-6">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-          Заавар
+          <Tx id="guide.kicker" />
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Америкт амьдрах заавар
+          <Tx id="guide.title" />
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
-          Жолооны үнэмлэх, торгууль, хөдөлмөрийн хөлс, байр түрээслэх, виз, хууль,
-          зуслангийн дүрэм.
+          <Tx id="guide.intro" />
         </p>
         {topics.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Сэдэв">
+          <LocalizedRegion id="guide.topics" as="ul" className="mt-5 flex flex-wrap gap-2">
             <li>
               <Link href="/guide" className={chipClass(!active)} aria-current={!active ? "page" : undefined}>
-                Бүгд
+                <Tx id="guide.all" />
               </Link>
             </li>
             {topics.map((topic) => (
@@ -79,23 +81,25 @@ export default async function GuidePage({ searchParams }) {
                   className={chipClass(active?.id === topic.id)}
                   aria-current={active?.id === topic.id ? "page" : undefined}
                 >
-                  {topic.label}
+                  <TopicName id={topic.id} fallback={topic.label} />
                 </Link>
               </li>
             ))}
-          </ul>
+          </LocalizedRegion>
         )}
       </header>
 
       {groups.length === 0 ? (
         <p className="border border-line bg-surface/70 px-6 py-12 text-center text-muted">
-          Одоогоор тохирох мэдээ алга.
+          <Tx id="guide.empty" />
         </p>
       ) : (
         <div className="flex flex-col gap-10">
           {groups.map((group) => (
             <section key={group.id}>
-              <h2 className="section-title mb-5 text-xl sm:text-2xl">{group.label}</h2>
+              <h2 className="section-title mb-5 text-xl sm:text-2xl">
+                <TopicName id={group.topicId} fallback={group.label} />
+              </h2>
               <div className="flex flex-col gap-5">
                 {group.articles.map((item) => (
                   <NewsCard key={item.slug} news={item} />

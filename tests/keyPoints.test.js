@@ -19,6 +19,15 @@ describe("extractKeyPoints", () => {
     );
   });
 
+  it("keeps abbreviations inside an array point", () => {
+    assert.deepEqual(
+      extractKeyPoints({
+        keyPoints: ["The ban runs from 3 a.m. to 7 a.m. on main streets."],
+      }),
+      ["The ban runs from 3 a.m. to 7 a.m. on main streets."]
+    );
+  });
+
   it("uses excerpt when it is not the same text as the lead", () => {
     const points = extractKeyPoints({
       summary: "Товч өгүүлбэр энд байна, уншигчид харагдана.",

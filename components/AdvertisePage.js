@@ -1,21 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import {
+  adGroupTitle,
+  adPeriod,
+  adProductDetail,
+  adProductName,
+  translate,
+  translateAdError,
+} from "@/lib/i18n";
 import {
   AD_GROUPS,
   AD_PRODUCTS,
-  ADVERTISE_INTRO,
-  BANNER_PRICE_NOTE,
-  ESTIMATE_NOTE,
-  LABEL_NOTE,
-  SUCCESS_MESSAGE,
   buildMailto,
   buildQuote,
   dayStepOf,
   formatMnt,
   formatPrice,
   formatUsd,
-  itemMeta,
   lineTotalMnt,
   lineUnitLabel,
   maxQuantityFor,
@@ -29,16 +32,21 @@ const fieldClass =
   "mt-1.5 w-full min-h-11 border border-line bg-white px-3 text-base text-ink outline-none transition focus:border-accent";
 
 function Price({ amount, className = "" }) {
+  const { lang } = useLanguage();
   return (
-    <span className={className} aria-label={priceSpoken(amount)}>
+    <span className={className} aria-label={translate(lang, "ads.about", {
+      amount: formatMnt(amount),
+      usd: formatUsd(usdFromMnt(amount)),
+    })}>
       {formatPrice(amount)}
     </span>
   );
 }
 
 function QuoteLines({ quote }) {
+  const { lang, t } = useLanguage();
   if (!quote.lines.length) {
-    return <p className="text-sm text-muted">Сонгосон зүйл алга.</p>;
+    return <p className="text-sm text-muted">{t("ads.noneSelected")}</p>;
   }
 
   return (
@@ -50,10 +58,15 @@ function QuoteLines({ quote }) {
             className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"
           >
             <span className="min-w-0 text-ink-soft">
-              {line.name}
+              {adProductName(lang, line)}
               <span className="text-muted">
                 {" "}
-                · {line.quantity} {lineUnitLabel(line)}
+                · {line.quantity}{" "}
+                {lineUnitLabel(line) === "хоног"
+                  ? t("ads.unit.days")
+                  : lineUnitLabel(line) === "өдөр"
+                    ? t("ads.unit.day")
+                    : t("ads.unit.each")}
               </span>
             </span>
             <Price amount={line.totalMnt} className="shrink-0 font-semibold text-ink" />
@@ -61,7 +74,7 @@ function QuoteLines({ quote }) {
         ))}
       </ul>
       <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-        <span className="text-sm font-semibold text-ink">Нийт</span>
+        <span className="text-sm font-semibold text-ink">{t("ads.total")}</span>
         <Price
           amount={quote.totalMnt}
           className="text-right font-display text-xl font-bold leading-tight text-ink"
@@ -72,6 +85,7 @@ function QuoteLines({ quote }) {
 }
 
 function RateTable({ group }) {
+  const { lang, t } = useLanguage();
   const items = productsInGroup(group.id);
 
   return (
@@ -80,29 +94,29 @@ function RateTable({ group }) {
         id={`rates-${group.id}`}
         className="font-display text-xl font-bold tracking-tight text-ink"
       >
-        {group.title}
+        {adGroupTitle(lang, group)}
       </h2>
       {group.id === "web" ? (
-        <p className="mt-1 text-sm leading-relaxed text-muted">{BANNER_PRICE_NOTE}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t("ads.bannerNote")}</p>
       ) : null}
       <div className="mt-2 min-w-0 border border-line bg-surface">
         <table className="w-full table-fixed border-collapse text-left text-[13px] leading-snug sm:text-sm">
           <thead>
             <tr className="bg-paper/80 text-[11px] tracking-wide text-muted uppercase sm:text-xs">
               <th scope="col" className="w-[30%] px-2 py-2 font-semibold sm:px-3">
-                Байршил
+                {t("ads.col.place")}
               </th>
               <th scope="col" className="w-[26%] px-1 py-2 font-semibold sm:px-2">
-                Хэмжээ
+                {t("ads.col.size")}
               </th>
               <th scope="col" className="w-[16%] px-1 py-2 font-semibold sm:px-2">
-                Хугацаа
+                {t("ads.col.period")}
               </th>
               <th
                 scope="col"
                 className="w-[28%] px-2 py-2 text-right font-semibold sm:px-3"
               >
-                Үнэ
+                {t("ads.col.price")}
               </th>
             </tr>
           </thead>
@@ -110,10 +124,10 @@ function RateTable({ group }) {
             {items.map((item) => (
               <tr key={item.id} className="border-t border-line/80">
                 <th scope="row" className="px-2 py-2.5 text-left align-top font-medium text-ink sm:px-3">
-                  {item.name}
+                  {adProductName(lang, item)}
                   {item.detail ? (
                     <span className="mt-0.5 block text-[11px] font-normal text-muted">
-                      {item.detail}
+                      {adProductDetail(lang, item)}
                     </span>
                   ) : null}
                 </th>
@@ -121,10 +135,13 @@ function RateTable({ group }) {
                   {item.size}
                 </td>
                 <td className="px-1 py-2.5 align-top text-[12px] break-words text-ink-soft sm:px-2 sm:text-sm">
-                  {item.period}
+                  {adPeriod(lang, item.period)}
                 </td>
                 <td
-                  aria-label={priceSpoken(item.priceMnt)}
+                  aria-label={translate(lang, "ads.about", {
+                    amount: formatMnt(item.priceMnt),
+                    usd: formatUsd(usdFromMnt(item.priceMnt)),
+                  })}
                   className="px-2 py-2.5 text-right align-top text-[12px] font-semibold text-ink sm:px-3 sm:text-sm"
                 >
                   <span className="block whitespace-nowrap" aria-hidden="true">
@@ -153,12 +170,13 @@ function adjustQuantity(current, item, direction) {
 }
 
 function QuantityControl({ item, quantity, onQuantity }) {
+  const { lang, t } = useLanguage();
   const step = dayStepOf(item);
   const stepped = step > 1;
-  const label = stepped ? "Хоног" : item.billing === "day" ? "Өдөр" : "Тоо";
-  const unit = stepped ? "хоног" : item.billing === "day" ? "өдөр" : "тоо";
-  const name =
-    item.size && item.size !== "—" ? `${item.name} ${item.size}` : item.name;
+  const label = stepped ? t("ads.days") : item.billing === "day" ? t("ads.day") : t("ads.qty");
+  const unit = stepped ? t("ads.unit.days") : item.billing === "day" ? t("ads.unit.day") : t("ads.unit.count");
+  const product = adProductName(lang, item);
+  const name = item.size && item.size !== "—" ? `${product} ${item.size}` : product;
   const normalized = normalizeQuantity(quantity, item);
   const atMin = normalized <= step;
   const atMax = normalized >= maxQuantityFor(item);
@@ -212,7 +230,7 @@ function QuantityControl({ item, quantity, onQuantity }) {
         <button
           type="button"
           className={buttonClass}
-          aria-label={`${name} 10 хоногоор хасах`}
+          aria-label={t("ads.decrease", { name })}
           disabled={atMin}
           onClick={() => onQuantity(adjustQuantity(quantity, item, -1))}
         >
@@ -222,7 +240,7 @@ function QuantityControl({ item, quantity, onQuantity }) {
         <button
           type="button"
           className={`${buttonClass} -ml-px`}
-          aria-label={`${name} 10 хоногоор нэмэх`}
+          aria-label={t("ads.increase", { name })}
           disabled={atMax}
           onClick={() => onQuantity(adjustQuantity(quantity, item, 1))}
         >
@@ -247,6 +265,7 @@ function emptyContact() {
 }
 
 export default function AdvertisePage() {
+  const { lang, t } = useLanguage();
   const [checked, setChecked] = useState({});
   const [quantities, setQuantities] = useState({});
   const [contact, setContact] = useState(emptyContact);
@@ -279,7 +298,7 @@ export default function AdvertisePage() {
   const onSubmit = async (event) => {
     event.preventDefault();
     if (!quote.ok || quote.lines.length === 0) {
-      setError(quote.error || "Дор хаяж нэг байршил сонгоно уу.");
+      setError(translateAdError(lang, quote.error) || t("ads.error.pick"));
       return;
     }
 
@@ -301,7 +320,7 @@ export default function AdvertisePage() {
       const data = await res.json().catch(() => ({}));
 
       if (res.status === 400) {
-        setError(data.error || "Хүсэлтээ шалгана уу.");
+        setError(translateAdError(lang, data.error) || t("ads.error.check"));
         return;
       }
 
@@ -326,10 +345,10 @@ export default function AdvertisePage() {
     <article className="mx-auto w-full min-w-0 max-w-3xl px-4 py-8 [overflow-anchor:none] sm:py-12">
       <header className="border-b border-line pb-4">
         <h1 className="font-display text-[1.65rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
-          Зар сурталчилгаа байршуулах
+          {t("ads.title")}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-pretty text-ink-soft sm:text-[15px]">
-          {ADVERTISE_INTRO}
+          {t("ads.intro")}
         </p>
       </header>
 
@@ -343,7 +362,7 @@ export default function AdvertisePage() {
           className="inline-flex min-h-11 w-full items-center justify-center bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto sm:min-w-56"
         >
           <span className="inline-block min-w-44 text-center">
-            {ratesOpen ? "Үнийн санал хаах" : "Үнийн санал харах"}
+            {ratesOpen ? t("ads.ratesClose") : t("ads.ratesOpen")}
           </span>
         </button>
       </div>
@@ -366,14 +385,14 @@ export default function AdvertisePage() {
           id="quote-heading"
           className="font-display text-xl font-bold tracking-tight text-ink"
         >
-          Тооцоо
+          {t("ads.quote")}
         </h2>
 
         <div className="mt-3 border border-line bg-surface">
           {AD_GROUPS.map((group) => (
             <div key={group.id} className="border-b border-line last:border-b-0">
               <h3 className="bg-paper/70 px-3 py-2 text-xs font-semibold tracking-wide text-muted uppercase">
-                {group.title}
+                {adGroupTitle(lang, group)}
               </h3>
               <ul>
                 {productsInGroup(group.id).map((item) => {
@@ -392,14 +411,14 @@ export default function AdvertisePage() {
                             onChange={() => toggle(item.id)}
                             aria-label={
                               item.size && item.size !== "—"
-                                ? `${item.name} ${item.size}`
-                                : `${item.name} ${item.period}`
+                                ? `${adProductName(lang, item)} ${item.size}`
+                                : `${adProductName(lang, item)} ${adPeriod(lang, item.period)}`
                             }
                           />
                         </label>
                         <div className="min-w-0 flex-1 py-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                            <span className="font-semibold text-ink">{item.name}</span>
+                            <span className="font-semibold text-ink">{adProductName(lang, item)}</span>
                             {on ? (
                               <Price
                                 amount={lineTotal}
@@ -408,7 +427,15 @@ export default function AdvertisePage() {
                             ) : null}
                           </div>
                           <p className="text-xs leading-relaxed text-muted">
-                            {itemMeta(item)} ·{" "}
+                            {[
+                              item.size && item.size !== "—"
+                                ? item.size
+                                : adProductDetail(lang, item),
+                              adPeriod(lang, item.period),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}{" "}
+                            ·{" "}
                             <Price amount={item.priceMnt} />
                           </p>
                           {on ? (
@@ -439,15 +466,15 @@ export default function AdvertisePage() {
           aria-live="polite"
         >
           <span className="text-sm font-semibold tracking-wide text-muted uppercase">
-            Нийт
+            {t("ads.total")}
           </span>
           <Price
             amount={quote.ok ? quote.totalMnt : 0}
             className="max-w-full text-right font-display text-2xl font-bold leading-tight text-ink"
           />
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{ESTIMATE_NOTE}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{LABEL_NOTE}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{t("ads.estimate")}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t("ads.labelNote")}</p>
       </section>
       </>
       ) : null}
@@ -458,13 +485,13 @@ export default function AdvertisePage() {
           id="request-heading"
           className="font-display text-xl font-bold tracking-tight text-ink"
         >
-          Хүсэлт
+          {t("ads.request")}
         </h2>
 
         {status === "success" && submitted ? (
           <div role="status" className="mt-3 border border-line bg-surface px-4 py-4">
             <p className="text-base font-semibold leading-relaxed text-ink">
-              {SUCCESS_MESSAGE}
+              {t("ads.success")}
             </p>
             <div className="mt-4">
               <QuoteLines quote={submitted.quote} />
@@ -475,13 +502,13 @@ export default function AdvertisePage() {
         {status === "fallback" && submitted ? (
           <div role="status" className="mt-3 border border-line bg-surface px-4 py-4">
             <p className="text-sm leading-relaxed text-ink-soft">
-              Имэйл илгээх тохиргоо одоогоор идэвхгүй байна. Доорх холбоосоор хүсэлтээ илгээнэ үү.
+              {t("ads.fallback")}
             </p>
             <a
               href={buildMailto(submitted.contact, submitted.quote)}
               className="mt-3 inline-flex min-h-11 items-center justify-center bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Имэйлээр илгээх
+              {t("ads.mailto")}
             </a>
             <div className="mt-4">
               <QuoteLines quote={submitted.quote} />
@@ -496,7 +523,7 @@ export default function AdvertisePage() {
               className="absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
             >
               <label>
-                Факс
+                {t("ads.fax")}
                 <input
                   type="text"
                   name="company_fax"
@@ -510,7 +537,7 @@ export default function AdvertisePage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-ink-soft">
-                Нэр
+                {t("ads.name")}
                 <input
                   required
                   name="name"
@@ -522,7 +549,7 @@ export default function AdvertisePage() {
                 />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
-                Байгууллага
+                {t("ads.org")}
                 <input
                   required
                   name="organization"
@@ -534,7 +561,7 @@ export default function AdvertisePage() {
                 />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
-                Имэйл
+                {t("ads.email")}
                 <input
                   required
                   type="email"
@@ -547,7 +574,7 @@ export default function AdvertisePage() {
                 />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
-                Утас
+                {t("ads.phone")}
                 <input
                   required
                   type="tel"
@@ -560,8 +587,8 @@ export default function AdvertisePage() {
                 />
               </label>
               <label className="block text-sm font-medium text-ink-soft sm:col-span-2">
-                Вэб / сошиал
-                <span className="ml-2 font-normal text-muted">заавал биш</span>
+                {t("ads.web")}
+                <span className="ml-2 font-normal text-muted">{t("ads.optional")}</span>
                 <input
                   name="web"
                   autoComplete="url"
@@ -572,7 +599,7 @@ export default function AdvertisePage() {
                 />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
-                Эхлэх огноо
+                {t("ads.start")}
                 <input
                   required
                   type="date"
@@ -583,7 +610,7 @@ export default function AdvertisePage() {
                 />
               </label>
               <fieldset className="min-w-0">
-                <legend className="text-sm font-medium text-ink-soft">Бэлэн материал</legend>
+                <legend className="text-sm font-medium text-ink-soft">{t("ads.materials")}</legend>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <label className="inline-flex min-h-11 items-center gap-2 border border-line bg-white px-3 text-sm text-ink">
                     <input
@@ -595,7 +622,7 @@ export default function AdvertisePage() {
                       onChange={setField("materials")}
                       className="h-4 w-4 accent-accent"
                     />
-                    Байгаа
+                    {t("ads.materialsYes")}
                   </label>
                   <label className="inline-flex min-h-11 items-center gap-2 border border-line bg-white px-3 text-sm text-ink">
                     <input
@@ -606,13 +633,13 @@ export default function AdvertisePage() {
                       onChange={setField("materials")}
                       className="h-4 w-4 accent-accent"
                     />
-                    Байхгүй
+                    {t("ads.materialsNo")}
                   </label>
                 </div>
               </fieldset>
               <label className="block text-sm font-medium text-ink-soft sm:col-span-2">
-                Тэмдэглэл
-                <span className="ml-2 font-normal text-muted">заавал биш</span>
+                {t("ads.note")}
+                <span className="ml-2 font-normal text-muted">{t("ads.optional")}</span>
                 <textarea
                   name="note"
                   rows={3}
@@ -625,12 +652,12 @@ export default function AdvertisePage() {
             </div>
 
             <div className="mt-4 border border-line bg-white px-3 py-3">
-              <h3 className="text-sm font-semibold text-ink">Сонгосон</h3>
+              <h3 className="text-sm font-semibold text-ink">{t("ads.selected")}</h3>
               <div className="mt-2">
                 {quote.ok ? (
                   <QuoteLines quote={quote} />
                 ) : (
-                  <p className="text-sm text-muted">{quote.error}</p>
+                  <p className="text-sm text-muted">{translateAdError(lang, quote.error)}</p>
                 )}
               </div>
             </div>
@@ -646,7 +673,7 @@ export default function AdvertisePage() {
               disabled={pending || !quote.ok || quote.lines.length === 0}
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-deep disabled:opacity-60 sm:w-auto"
             >
-              {pending ? "Илгээж байна" : "Хүсэлт илгээх"}
+              {pending ? t("ads.sending") : t("ads.submit")}
             </button>
           </form>
         ) : null}

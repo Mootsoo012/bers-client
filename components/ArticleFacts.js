@@ -1,8 +1,17 @@
-import { formatReadTime, formatRelativeTime } from "@/lib/articleMeta";
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+import { formatReadTime, relativeTimeLabel } from "@/lib/articleMeta";
+import { localizeArticle } from "@/lib/localizeArticle";
 
 export default function ArticleFacts({ news }) {
-  const time = formatRelativeTime(news);
-  const read = formatReadTime(news);
+  const { lang } = useLanguage();
+  const view = localizeArticle(news, lang);
+  const time = relativeTimeLabel(news, lang);
+  const read = formatReadTime(
+    { content: view.content, summary: view.summary },
+    lang
+  );
   const items = [];
 
   if (time) items.push({ key: "time", text: time });
@@ -15,6 +24,7 @@ export default function ArticleFacts({ news }) {
         <span
           key={item.key}
           className="inline-flex items-center gap-1.5 whitespace-nowrap"
+          suppressHydrationWarning
         >
           {index > 0 && <span aria-hidden="true">·</span>}
           <span>{item.text}</span>
