@@ -4,6 +4,8 @@ import { getPopularNews } from "@/lib/api";
 import { withoutDrafts } from "@/lib/newsVisibility";
 import AdSlot from "@/components/AdSlot";
 import AdminEditLink from "@/components/AdminEditLink";
+import { ArticleTitle, CategoryName } from "@/components/L10n";
+import Tx from "@/components/Tx";
 
 export default async function Sidebar({ ads = {} }) {
   let popular = [];
@@ -18,7 +20,9 @@ export default async function Sidebar({ ads = {} }) {
       <AdSlot ad={ads.sidebar} size="rectangle" />
 
       <section>
-        <h2 className="section-title mb-4 text-lg">Ангилал</h2>
+        <h2 className="section-title mb-4 text-lg">
+          <Tx id="sidebar.categories" />
+        </h2>
         <ul className="flex flex-col">
           {categories.map((cat) => (
             <li key={cat.slug} className="border-b border-line/70 last:border-0">
@@ -26,7 +30,7 @@ export default async function Sidebar({ ads = {} }) {
                 href={`/category/${cat.slug}`}
                 className="flex items-center justify-between py-2.5 text-sm font-medium text-ink-soft transition hover:text-accent"
               >
-                <span>{cat.name}</span>
+                <CategoryName category={cat} />
                 <span className="text-muted/50" aria-hidden>
                   →
                 </span>
@@ -37,9 +41,13 @@ export default async function Sidebar({ ads = {} }) {
       </section>
 
       <section>
-        <h2 className="section-title mb-4 text-lg">Уншигдсан мэдээ</h2>
+        <h2 className="section-title mb-4 text-lg">
+          <Tx id="sidebar.popular" />
+        </h2>
         {popular.length === 0 ? (
-          <p className="text-sm text-muted">Мэдээ байхгүй</p>
+          <p className="text-sm text-muted">
+            <Tx id="sidebar.empty" />
+          </p>
         ) : (
           <ol className="flex flex-col gap-4">
             {popular.map((news, index) => (
@@ -52,7 +60,7 @@ export default async function Sidebar({ ads = {} }) {
                     href={`/news/${news.slug}`}
                     className="line-clamp-2 text-sm font-semibold leading-snug text-ink transition hover:text-accent"
                   >
-                    {news.title}
+                    <ArticleTitle news={news} />
                   </Link>
                   <p className="mt-1 text-xs text-muted">{news.date}</p>
                   <AdminEditLink slug={news.slug} className="mt-2" />

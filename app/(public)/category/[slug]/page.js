@@ -4,6 +4,8 @@ import NewsCard from "@/components/NewsCard";
 import PageShell from "@/components/PageShell";
 import Pagination from "@/components/Pagination";
 import StateChips from "@/components/StateChips";
+import { CategoryBlurb, CategoryKicker, CategoryName, FoundCount } from "@/components/L10n";
+import Tx from "@/components/Tx";
 import { categories, getCategoryBySlug } from "@/lib/newsData";
 import { getNewsList } from "@/lib/api";
 import { withoutDrafts } from "@/lib/newsVisibility";
@@ -97,24 +99,24 @@ export default async function CategoryPage({ params, searchParams }) {
   return (
     <PageShell showMidAd>
       <header className="mb-8 animate-fade-up border-b border-line/70 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-          {category.english || "Ангилал"}
-        </p>
+        <CategoryKicker
+          category={category}
+          className="text-xs font-semibold uppercase tracking-[0.16em] text-accent"
+        />
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {category.name}
+          <CategoryName category={category} />
         </h1>
-        {category.description && (
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {category.description}
-          </p>
-        )}
-        <p className="mt-3 text-sm text-muted">{items.length} мэдээ олдлоо</p>
+        <CategoryBlurb
+          category={category}
+          className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg"
+        />
+        <FoundCount count={items.length} className="mt-3 text-sm text-muted" />
         <StateChips states={statesWithArticles(items)} />
       </header>
 
       {items.length === 0 ? (
         <p className="border border-line bg-surface/70 px-6 py-12 text-center text-muted">
-          Энэ ангилалд одоогоор мэдээ байхгүй байна.
+          <Tx id="category.empty" />
         </p>
       ) : (
         <>

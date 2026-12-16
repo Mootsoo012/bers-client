@@ -1,6 +1,8 @@
 import Link from "next/link";
 import FacebookIcon from "@/components/FacebookIcon";
+import { CategoryName } from "@/components/L10n";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import Tx from "@/components/Tx";
 import { categories } from "@/lib/newsData";
 import { FACEBOOK_PAGE_URL } from "@/lib/site";
 
@@ -20,19 +22,23 @@ export default function Footer() {
             </span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/60">
-            АНУ дахь Монголчуудад зориулсан мэдээллийн эх сурвалж.
+            <Tx id="footer.blurb" />
           </p>
           <NewsletterSignup variant="ink" className="mt-6" />
         </div>
 
         <div className="min-w-0">
           <h2 className="font-display text-xl font-bold tracking-tight text-white">
-            Бидний тухай
+            <Tx id="footer.aboutTitle" />
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/70">{FOOTER_ABOUT}</p>
+          <p className="mt-3 text-sm leading-relaxed text-white/70">
+            <Tx id="footer.about" />
+          </p>
           <ul className="mt-4 flex flex-col gap-2 text-sm text-white/75">
             <li>
-              <span className="text-white/45">Имэйл: </span>
+              <span className="text-white/45">
+                <Tx id="footer.email" />
+              </span>
               <a
                 href="mailto:bersmn@gmail.com"
                 className="break-all font-semibold text-white transition hover:text-accent"
@@ -41,7 +47,9 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <span className="text-white/45">Утас: </span>
+              <span className="text-white/45">
+                <Tx id="footer.phone" />
+              </span>
               <a
                 href="tel:+17202572799"
                 className="font-semibold text-white transition hover:text-accent"
@@ -50,7 +58,9 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <span className="text-white/45">Байршил: </span>
+              <span className="text-white/45">
+                <Tx id="footer.location" />
+              </span>
               Denver, CO, USA
             </li>
           </ul>
@@ -61,13 +71,13 @@ export default function Footer() {
             className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-full border border-white/20 px-3.5 text-sm font-semibold text-white transition hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <FacebookIcon className="h-4 w-4 shrink-0" />
-            Бидний Facebook
+            <Tx id="nav.facebook" />
           </a>
         </div>
 
         <div className="min-w-0">
           <h3 className="mb-4 text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">
-            Ангилал
+            <Tx id="footer.categories" />
           </h3>
           <ul className="flex flex-col gap-2 text-sm text-white/75">
             {categories.map((cat) => (
@@ -76,7 +86,7 @@ export default function Footer() {
                   href={`/category/${cat.slug}`}
                   className="transition hover:text-white"
                 >
-                  {cat.name}
+                  <CategoryName category={cat} />
                 </Link>
               </li>
             ))}
@@ -85,28 +95,28 @@ export default function Footer() {
 
         <div className="min-w-0">
           <h3 className="mb-4 text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">
-            Уншигчид
+            <Tx id="footer.readers" />
           </h3>
           <ul className="mb-6 flex flex-col gap-2 text-sm text-white/75">
             <li>
               <Link href="/state" className="transition hover:text-white">
-                Муж
+                <Tx id="nav.states" />
               </Link>
             </li>
             <li>
               <Link href="/guide" className="transition hover:text-white">
-                Америкт амьдрах заавар
+                <Tx id="footer.guideLink" />
               </Link>
             </li>
           </ul>
           <h3 className="mb-4 text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">
-            Зар байршуулах
+            <Tx id="footer.advertiseTitle" />
           </h3>
           <Link
             href="/advertise"
             className="inline-flex min-h-11 w-full items-center justify-center bg-accent px-3 text-center text-sm font-semibold leading-snug text-white transition hover:bg-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            Зар сурталчилгаа байршуулах
+            <Tx id="nav.advertise" />
           </Link>
           <a
             href="mailto:ads@bers.mn"
@@ -118,7 +128,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-4 text-center text-sm text-white/40">
-        © {year} BERS.mn. Бүх эрх хуулиар хамгаалагдсан.
+        <Tx id="footer.rights" values={{ year }} />
       </div>
     </footer>
   );

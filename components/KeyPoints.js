@@ -1,13 +1,18 @@
+"use client";
+
+import { useLanguage } from "@/components/LanguageProvider";
+
 export default function KeyPoints({ points }) {
+  const { t } = useLanguage();
   if (!points?.length) return null;
 
   return (
     <section
-      aria-label="Гол санаа"
+      aria-label={t("keypoints.heading")}
       className="mt-6 border border-line bg-surface/80 px-4 py-4 sm:px-5"
     >
       <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-        Гол санаа
+        {t("keypoints.heading")}
       </h2>
       <ul className="mt-3 space-y-2.5">
         {points.map((point, index) => (

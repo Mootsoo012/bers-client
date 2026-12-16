@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 import { paginationItems } from "@/lib/pagination";
 
 const controlClass =
@@ -29,14 +32,12 @@ function Chevron({ direction }) {
   );
 }
 
-function Step({ href, label, direction, disabled, rel }) {
+function Step({ href, label, direction, disabled, rel, text }) {
   const className = `${controlClass} ${disabled ? disabledControl : activeControl}`;
   const content = (
     <>
       {direction === "prev" ? <Chevron direction="prev" /> : null}
-      <span className="hidden sm:inline">
-        {direction === "prev" ? "Өмнөх" : "Дараах"}
-      </span>
+      <span className="hidden sm:inline">{text}</span>
       {direction === "next" ? <Chevron direction="next" /> : null}
     </>
   );
@@ -56,7 +57,7 @@ function Step({ href, label, direction, disabled, rel }) {
   );
 }
 
-function NumberList({ items, page, hrefFor, className }) {
+function NumberList({ items, page, hrefFor, className, pageLabel }) {
   return (
     <ol className={`min-w-0 items-center gap-1 ${className}`}>
       {items.map((item, index) =>
@@ -73,7 +74,7 @@ function NumberList({ items, page, hrefFor, className }) {
             {item === page ? (
               <span
                 aria-current="page"
-                aria-label={`${item}-р хуудас`}
+                aria-label={pageLabel(item)}
                 className={`${numberClass} border-accent bg-accent text-white`}
               >
                 {item}
@@ -81,7 +82,7 @@ function NumberList({ items, page, hrefFor, className }) {
             ) : (
               <Link
                 href={hrefFor(item)}
-                aria-label={`${item}-р хуудас`}
+                aria-label={pageLabel(item)}
                 className={`${numberClass} border-line bg-surface text-ink-soft hover:border-accent hover:text-accent`}
               >
                 {item}
@@ -95,7 +96,9 @@ function NumberList({ items, page, hrefFor, className }) {
 }
 
 export default function Pagination({ page, pages, hrefFor }) {
+  const { t } = useLanguage();
   if (!pages || pages <= 1) return null;
+  const pageLabel = (number) => t("page.number", { page: number });
 
   const compact = paginationItems(page, pages, 0);
   const wide = paginationItems(page, pages, 1);
@@ -104,14 +107,13 @@ export default function Pagination({ page, pages, hrefFor }) {
     compact.every((item, index) => item === wide[index]);
 
   return (
-    <nav aria-label="Хуудаслалт" className="mt-8 w-full min-w-0 max-w-full">
-      <p className="sr-only">
-        Хуудас {page} / {pages}
-      </p>
+    <nav aria-label={t("page.nav")} className="mt-8 w-full min-w-0 max-w-full">
+      <p className="sr-only">{t("page.status", { page, pages })}</p>
       <div className="flex w-full min-w-0 max-w-full flex-wrap items-center justify-center gap-1">
         <Step
           href={hrefFor(page - 1)}
-          label="Өмнөх хуудас"
+          label={t("page.prevLabel")}
+          text={t("page.prev")}
           direction="prev"
           rel="prev"
           disabled={page <= 1}
@@ -121,6 +123,7 @@ export default function Pagination({ page, pages, hrefFor }) {
             items={wide}
             page={page}
             hrefFor={hrefFor}
+            pageLabel={pageLabel}
             className="flex"
           />
         ) : (
@@ -129,19 +132,22 @@ export default function Pagination({ page, pages, hrefFor }) {
               items={compact}
               page={page}
               hrefFor={hrefFor}
+              pageLabel={pageLabel}
               className="flex sm:hidden"
             />
             <NumberList
               items={wide}
               page={page}
               hrefFor={hrefFor}
+              pageLabel={pageLabel}
               className="hidden sm:flex"
             />
           </>
         )}
         <Step
           href={hrefFor(page + 1)}
-          label="Дараах хуудас"
+          label={t("page.nextLabel")}
+          text={t("page.next")}
           direction="next"
           rel="next"
           disabled={page >= pages}

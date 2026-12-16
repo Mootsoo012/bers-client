@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import ContentImage from "@/components/ContentImage";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const SIZE_CONFIG = {
   banner: {
@@ -21,19 +24,20 @@ const SIZE_CONFIG = {
 };
 
 function EmptyAdSlot({ ad, config }) {
+  const { t } = useLanguage();
   return (
     <aside
-      aria-label="Зар"
+      aria-label={t("ad.slot")}
       className={`ad-slot overflow-hidden border border-dashed border-line bg-paper ${config.placeholder}`}
     >
       <Link
         href="/advertise"
-        aria-label="Зар сурталчилгаа байршуулах"
+        aria-label={t("ad.place")}
         className="absolute inset-0 flex h-full w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface/70 px-3 py-2 text-center">
           <span className="text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
-            Зар
+            {t("ad.slot")}
           </span>
           {ad?.size ? (
             <span className="text-[10px] text-muted/70">{ad.size}</span>
@@ -45,6 +49,7 @@ function EmptyAdSlot({ ad, config }) {
 }
 
 export default function AdSlot({ ad, size = "banner", className = "" }) {
+  const { t } = useLanguage();
   const config = SIZE_CONFIG[size] || SIZE_CONFIG.banner;
   const filled = Boolean(ad && ad.isActive !== false && ad.image);
 
@@ -57,7 +62,7 @@ export default function AdSlot({ ad, size = "banner", className = "" }) {
     );
   }
 
-  const label = ad.label || "Зар";
+  const label = ad.label || t("ad.slot");
   const external = Boolean(ad.href && ad.href !== "#");
 
   return (

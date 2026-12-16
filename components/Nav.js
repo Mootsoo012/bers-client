@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
+import { categoryDescription, categoryLabel } from "@/lib/localizeArticle";
 import { categories } from "@/lib/newsData";
 
 export default function Nav() {
   const pathname = usePathname();
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
   const menuId = useId();
@@ -52,14 +55,14 @@ export default function Nav() {
         className={linkClass(pathname === "/", true)}
         onClick={() => setOpen(false)}
       >
-        Нүүр
+        {t("nav.home")}
       </Link>
       <Link
         href="/advertise"
         className={linkClass(pathname === "/advertise", true)}
         onClick={() => setOpen(false)}
       >
-        Зар сурталчилгаа байршуулах
+        {t("nav.advertise")}
       </Link>
       {categories.map((cat) => {
         const href = `/category/${cat.slug}`;
@@ -69,10 +72,10 @@ export default function Nav() {
             key={cat.slug}
             href={href}
             className={linkClass(active, true)}
-            title={cat.description}
+            title={categoryDescription(cat, lang)}
             onClick={() => setOpen(false)}
           >
-            {cat.name}
+            {categoryLabel(cat, lang)}
           </Link>
         );
       })}
@@ -81,14 +84,14 @@ export default function Nav() {
         className={linkClass(pathname === "/state" || pathname?.startsWith("/state/"), true)}
         onClick={() => setOpen(false)}
       >
-        Муж
+        {t("nav.states")}
       </Link>
       <Link
         href="/guide"
         className={linkClass(pathname === "/guide" || pathname?.startsWith("/guide/"), true)}
         onClick={() => setOpen(false)}
       >
-        Заавар
+        {t("nav.guide")}
       </Link>
     </>
   );
@@ -96,7 +99,7 @@ export default function Nav() {
   const desktopLinks = (
     <>
       <Link href="/" className={linkClass(pathname === "/")}>
-        Нүүр
+        {t("nav.home")}
       </Link>
       {categories.map((cat) => {
         const href = `/category/${cat.slug}`;
@@ -107,9 +110,9 @@ export default function Nav() {
             className={linkClass(
               pathname === href || pathname?.startsWith(`${href}/`)
             )}
-            title={cat.description}
+            title={categoryDescription(cat, lang)}
           >
-            {cat.name}
+            {categoryLabel(cat, lang)}
           </Link>
         );
       })}
@@ -117,33 +120,33 @@ export default function Nav() {
         href="/state"
         className={linkClass(pathname === "/state" || pathname?.startsWith("/state/"))}
       >
-        Муж
+        {t("nav.states")}
       </Link>
       <Link
         href="/guide"
         className={linkClass(pathname === "/guide" || pathname?.startsWith("/guide/"))}
       >
-        Заавар
+        {t("nav.guide")}
       </Link>
     </>
   );
 
   return (
     <nav
-      aria-label="Үндсэн цэс"
+      aria-label={t("nav.menu")}
       className="border-t border-line/70 bg-surface/60"
     >
       {/* Mobile bar */}
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 md:hidden">
         <span className="text-sm font-semibold tracking-wide text-ink-soft">
-          Цэс
+          {t("nav.menuWord")}
         </span>
         <button
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink transition hover:bg-paper/80 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-expanded={open}
           aria-controls={menuId}
-          aria-label={open ? "Цэс хаах" : "Цэс нээх"}
+          aria-label={open ? t("nav.close") : t("nav.open")}
           onClick={() => setOpen((value) => !value)}
         >
           <span className="relative block h-3.5 w-5" aria-hidden="true">

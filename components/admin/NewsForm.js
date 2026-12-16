@@ -60,6 +60,10 @@ function formFromInitial(initial, categories) {
     summary: initial?.summary || "",
     keyPoints: keyPointsField(initial),
     content: initial?.content || "",
+    titleEn: initial?.titleEn || "",
+    summaryEn: initial?.summaryEn || "",
+    keyPointsEn: keyPointsField({ keyPoints: initial?.keyPointsEn }),
+    contentEn: initial?.contentEn || "",
     image: initial?.image || "",
     date: scheduled?.date || initial?.date || denverToday(),
     publishTime: scheduled?.time || "",
@@ -505,6 +509,49 @@ export default function NewsForm({
           onChange={(e) => setField("content", e.target.value)}
         />
       </label>
+
+      <fieldset className="flex flex-col gap-5 border border-line bg-paper/40 p-4">
+        <legend className="px-1 text-sm font-semibold text-ink">English</legend>
+        <p className="text-xs leading-relaxed text-muted">
+          Заавал биш. Хоосон талбарыг англи горимд монгол эхээр харуулна.
+        </p>
+        <label className="block text-sm font-medium text-ink-soft">
+          English title
+          <input
+            className={fieldClass}
+            value={form.titleEn}
+            onChange={(e) => setField("titleEn", e.target.value)}
+          />
+        </label>
+        <label className="block text-sm font-medium text-ink-soft">
+          English summary
+          <textarea
+            rows={3}
+            className={fieldClass}
+            value={form.summaryEn}
+            onChange={(e) => setField("summaryEn", e.target.value)}
+          />
+        </label>
+        <label className="block text-sm font-medium text-ink-soft">
+          English key points
+          <textarea
+            rows={3}
+            className={fieldClass}
+            value={form.keyPointsEn}
+            onChange={(e) => setField("keyPointsEn", e.target.value)}
+            placeholder="One idea per line"
+          />
+        </label>
+        <label className="block text-sm font-medium text-ink-soft">
+          English article
+          <textarea
+            rows={8}
+            className={fieldClass}
+            value={form.contentEn}
+            onChange={(e) => setField("contentEn", e.target.value)}
+          />
+        </label>
+      </fieldset>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap gap-3">

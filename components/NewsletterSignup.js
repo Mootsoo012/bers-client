@@ -1,9 +1,19 @@
 "use client";
 
 import { useId, useState } from "react";
-import { NEWSLETTER_COPY, isValidEmail } from "@/lib/newsletterCopy";
+import { useLanguage } from "@/components/LanguageProvider";
+import { NEWSLETTER_COPY, isValidEmail, newsletterCopy } from "@/lib/newsletterCopy";
+
+function localizeNewsletterError(message, copy) {
+  if (message === NEWSLETTER_COPY.invalidEmail) return copy.invalidEmail;
+  if (message === NEWSLETTER_COPY.unavailable) return copy.unavailable;
+  if (message === NEWSLETTER_COPY.failed) return copy.failed;
+  return message;
+}
 
 export default function NewsletterSignup({ variant = "paper", className = "" }) {
+  const { lang, t } = useLanguage();
+  const copy = newsletterCopy(lang);
   const reactId = useId();
   const emailId = `${reactId}-email`;
   const errorId = `${reactId}-error`;
@@ -21,7 +31,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
     event.preventDefault();
     const trimmed = email.trim();
     if (!isValidEmail(trimmed)) {
-      setError(NEWSLETTER_COPY.invalidEmail);
+      setError(copy.invalidEmail);
       setStatus("error");
       return;
     }
@@ -39,15 +49,15 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
       if (!response.ok) {
         setError(
           typeof data?.error === "string" && data.error
-            ? data.error
-            : NEWSLETTER_COPY.unavailable
+            ? localizeNewsletterError(data.error, copy)
+            : copy.unavailable
         );
         setStatus("error");
         return;
       }
       setStatus("success");
     } catch {
-      setError(NEWSLETTER_COPY.unavailable);
+      setError(copy.unavailable);
       setStatus("error");
     }
   }
@@ -56,7 +66,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
 
   return (
     <section
-      aria-label="Өглөөний мэдээ"
+      aria-label={t("newsletter.label")}
       className={[
         "relative min-w-0 max-w-full",
         ink ? "" : "border border-line bg-surface/80 p-4 sm:p-5",
@@ -72,7 +82,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
             : "text-sm leading-relaxed text-ink-soft sm:text-[15px]"
         }
       >
-        {NEWSLETTER_COPY.body}
+        {copy.body}
       </p>
 
       {status === "success" ? (
@@ -84,12 +94,12 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
               : "mt-4 border-l-4 border-accent pl-4 text-sm leading-relaxed text-ink"
           }
         >
-          {NEWSLETTER_COPY.success}
+          {copy.success}
         </p>
       ) : (
         <form className="mt-4 min-w-0" noValidate onSubmit={onSubmit}>
           <div className="sr-only" aria-hidden="true">
-            <label htmlFor={honeypotId}>Вэб сайт</label>
+            <label htmlFor={honeypotId}>{t("newsletter.honeypot")}</label>
             <input
               id={honeypotId}
               type="text"
@@ -102,7 +112,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
           </div>
 
           <label htmlFor={emailId} className="sr-only">
-            {NEWSLETTER_COPY.placeholder}
+            {copy.placeholder}
           </label>
           <div
             className={
@@ -122,7 +132,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
               spellCheck={false}
               maxLength={254}
               required
-              placeholder={NEWSLETTER_COPY.placeholder}
+              placeholder={copy.placeholder}
               value={email}
               aria-invalid={error ? "true" : "false"}
               aria-describedby={describedBy}
@@ -140,7 +150,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
                 ink ? "w-full" : "w-full sm:w-auto",
               ].join(" ")}
             >
-              {pending ? NEWSLETTER_COPY.pending : NEWSLETTER_COPY.button}
+              {pending ? copy.pending : copy.button}
             </button>
           </div>
 
@@ -168,7 +178,7 @@ export default function NewsletterSignup({ variant = "paper", className = "" }) 
             : "mt-3 text-xs leading-relaxed text-muted"
         }
       >
-        {NEWSLETTER_COPY.privacy}
+        {copy.privacy}
       </p>
     </section>
   );

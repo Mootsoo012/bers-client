@@ -1,5 +1,7 @@
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
+import { ItemCount } from "@/components/L10n";
+import Tx from "@/components/Tx";
 import { getNewsList } from "@/lib/api";
 import { withoutDrafts } from "@/lib/newsVisibility";
 import { statesWithArticles } from "@/lib/usPlaces";
@@ -26,16 +28,16 @@ export default async function StateIndexPage() {
           United States
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Муж
+          <Tx id="states.title" />
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
-          Муж, том хотын нэр дурдагдсан мэдээ. Нэрс англиар.
+          <Tx id="states.intro" />
         </p>
       </header>
 
       {places.length === 0 ? (
         <p className="border border-line bg-surface/70 px-6 py-12 text-center text-muted">
-          Одоогоор муж дурдсан мэдээ алга.
+          <Tx id="states.empty" />
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -48,7 +50,7 @@ export default async function StateIndexPage() {
                 <span className="font-display text-lg font-bold text-ink">
                   {place.name}
                 </span>
-                <span className="shrink-0 text-sm text-muted">{place.count} мэдээ</span>
+                <ItemCount count={place.count} className="shrink-0 text-sm text-muted" />
               </Link>
             </li>
           ))}
