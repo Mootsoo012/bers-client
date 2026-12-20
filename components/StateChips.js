@@ -1,20 +1,24 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function StateChips({ states, activeSlug = "", limit = 8 }) {
+  const { t } = useLanguage();
   if (!states?.length) return null;
   const shown = states.slice(0, limit);
 
   return (
-    <nav aria-label="Муж" className="mt-5">
+    <nav aria-label={t("nav.states")} className="mt-5">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Муж
+          {t("nav.states")}
         </p>
         <Link
           href="/state"
           className="text-sm font-semibold text-ink-soft transition hover:text-accent"
         >
-          Бүх муж
+          {t("states.all")}
         </Link>
       </div>
       <ul className="flex flex-wrap gap-2">

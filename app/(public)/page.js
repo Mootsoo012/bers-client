@@ -13,7 +13,16 @@ import { author } from "@/lib/author";
 import { categories } from "@/lib/newsData";
 import { homeSocialMetadata } from "@/lib/site";
 import NewsletterSignup from "@/components/NewsletterSignup";
-import ContentImage from "@/components/ContentImage";
+import {
+  ArticleCategory,
+  ArticleSummary,
+  ArticleTitle,
+  CategoryName,
+  CoverImage,
+  LocalizedRegion,
+  PendingEnglishNote,
+} from "@/components/L10n";
+import Tx from "@/components/Tx";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +48,7 @@ export default async function HomePage() {
     return (
       <PageShell>
         <p className="border border-line bg-surface/70 px-6 py-12 text-center text-muted">
-          Мэдээ олдсонгүй. Backend ажиллаж байгаа эсэхийг шалгана уу.
+          <Tx id="home.empty" />
         </p>
       </PageShell>
     );
@@ -52,24 +61,29 @@ export default async function HomePage() {
           href={`/news/${featured.slug}`}
           className="group relative block min-h-[52vh] overflow-hidden sm:min-h-[56vh]"
         >
-          <ContentImage
-            src={featured.image}
-            alt={featured.title}
+          <CoverImage
+            news={featured}
             className="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.03] animate-image-reveal"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/15" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,16,46,0.18),transparent_45%)]" />
 
           <div className="relative flex min-h-[52vh] flex-col justify-end px-5 pb-8 pt-20 sm:min-h-[56vh] sm:px-8 sm:pb-10">
-            <p className="animate-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              {featured.category}
-            </p>
-            <h2 className="mt-3 max-w-3xl animate-fade-up delay-1 font-display text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl md:text-[3.25rem]">
-              {featured.title}
-            </h2>
-            <p className="mt-4 max-w-2xl animate-fade-up delay-2 text-base leading-relaxed text-white/80 sm:text-lg">
-              {featured.summary}
-            </p>
+            <ArticleCategory
+              news={featured}
+              as="p"
+              className="animate-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-white/70"
+            />
+            <ArticleTitle
+              news={featured}
+              as="h2"
+              className="mt-3 max-w-3xl animate-fade-up delay-1 font-display text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl md:text-[3.25rem]"
+            />
+            <ArticleSummary
+              news={featured}
+              className="mt-4 max-w-2xl animate-fade-up delay-2 text-base leading-relaxed text-white/80 sm:text-lg"
+            />
+            <PendingEnglishNote news={featured} tone="inverse" className="mt-3 max-w-2xl" />
             <p className="mt-5 flex animate-fade-up flex-wrap items-center gap-x-2 gap-y-1 delay-3 text-sm text-white/55">
               <span className="inline-flex items-center gap-2">
                 <AuthorAvatar />
@@ -77,7 +91,7 @@ export default async function HomePage() {
               </span>
               <ArticleFacts news={featured} />
               <span className="inline-flex items-center gap-1 font-semibold text-white transition group-hover:gap-2">
-                Унших
+                <Tx id="home.read" />
                 <span aria-hidden>→</span>
               </span>
             </p>
@@ -89,7 +103,7 @@ export default async function HomePage() {
       <PageShell>
         <div className="mb-6 flex items-end justify-between gap-4">
           <h3 className="section-title text-2xl sm:text-[1.75rem]">
-            Сүүлийн мэдээ
+            <Tx id="home.latest" />
           </h3>
           <div className="hidden h-px flex-1 bg-gradient-to-r from-line to-transparent sm:block" />
         </div>
@@ -115,8 +129,10 @@ export default async function HomePage() {
           ))}
         </div>
 
-        <nav aria-label="Өмнөх мэдээ" className="mt-8 border-t border-line/80 pt-6">
-          <p className="text-sm font-semibold text-ink">Өмнөх мэдээ</p>
+        <LocalizedRegion id="home.earlier" className="mt-8 border-t border-line/80 pt-6">
+          <p className="text-sm font-semibold text-ink">
+            <Tx id="home.earlier" />
+          </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {categories.map((cat) => (
               <li key={cat.slug}>
@@ -124,12 +140,12 @@ export default async function HomePage() {
                   href={`/category/${cat.slug}`}
                   className="inline-flex border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink-soft transition hover:border-accent hover:text-accent"
                 >
-                  {cat.name}
+                  <CategoryName category={cat} />
                 </Link>
               </li>
             ))}
           </ul>
-        </nav>
+        </LocalizedRegion>
       </PageShell>
     </>
   );
