@@ -21,10 +21,11 @@ function OutlookIcon() {
 }
 
 export default function OutlookNote({ paragraphs }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   if (!paragraphs?.length) return null;
 
   const heading = t("outlook.heading");
+  const eyebrow = t("outlook.eyebrow");
 
   return (
     <section
@@ -39,8 +40,12 @@ export default function OutlookNote({ paragraphs }) {
           <OutlookIcon />
         </span>
         <div className="min-w-0">
-          <p className="inline-flex items-center rounded-full border border-[color:var(--outlook-line)] bg-white/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--outlook-deep)]">
-            {t("outlook.eyebrow")}
+          <p
+            className={`inline-flex items-center rounded-full border border-[color:var(--outlook-line)] bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-[color:var(--outlook-deep)] ${
+              lang === "en" ? "uppercase tracking-[0.14em]" : "tracking-[0.02em]"
+            }`}
+          >
+            {eyebrow}
           </p>
           <h2
             id="article-outlook-heading"
