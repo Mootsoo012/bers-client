@@ -12,6 +12,10 @@
   --accent-soft: #fce8eb;
   --accent-deep: #9e0c24;
   --glow: rgba(200, 16, 46, 0.12);
+  --outlook: #9a6230;
+  --outlook-soft: #fbf4e8;
+  --outlook-line: #e4cba6;
+  --outlook-deep: #6f451c;
 }
 
 @theme inline {
@@ -123,7 +127,8 @@ body {
 .news-lead,
 .news-body,
 .prose-news,
-.source-note {
+.source-note,
+.outlook-note {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
