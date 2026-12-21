@@ -2,12 +2,14 @@
 
 import ContentImage from "@/components/ContentImage";
 import KeyPoints from "@/components/KeyPoints";
+import OutlookNote from "@/components/OutlookNote";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   articleCount,
   articleCountFound,
   translate,
 } from "@/lib/i18n";
+import { splitArticleContent } from "@/lib/articleBody";
 import {
   categoryDescription,
   categoryLabel,
@@ -16,46 +18,6 @@ import {
 } from "@/lib/localizeArticle";
 import { formatScheduleLabel } from "@/lib/schedule";
 import { stateDescription } from "@/lib/usPlaces";
-
-function isSourceHeading(text) {
-  return /^(эх\s+сурвалж|source|sources)(?=$|[\s:;,.])/i.test(text);
-}
-
-function isImageCredit(text) {
-  return /^(зураг|photo|image|credit)(?=$|[\s:;,.])/i.test(text);
-}
-
-function splitArticleContent(content) {
-  const paragraphs = String(content || "")
-    .split("\n")
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  let sourceIndex = -1;
-  for (let i = paragraphs.length - 1; i >= 0; i -= 1) {
-    if (isSourceHeading(paragraphs[i])) {
-      sourceIndex = i;
-      break;
-    }
-  }
-
-  if (
-    sourceIndex === -1 &&
-    paragraphs.length > 0 &&
-    isImageCredit(paragraphs[paragraphs.length - 1])
-  ) {
-    sourceIndex = paragraphs.length - 1;
-  }
-
-  if (sourceIndex === -1) {
-    return { body: paragraphs, attribution: [] };
-  }
-
-  return {
-    body: paragraphs.slice(0, sourceIndex),
-    attribution: paragraphs.slice(sourceIndex),
-  };
-}
 
 export function useArticleView(news) {
   const { lang } = useLanguage();
@@ -122,7 +84,7 @@ export function LocalizedKeyPoints({ news }) {
 
 export function LocalizedArticleBody({ news }) {
   const view = useArticleView(news);
-  const { body, attribution } = splitArticleContent(view.content);
+  const { body, outlook, attribution } = splitArticleContent(view.content);
 
   return (
     <>
@@ -135,6 +97,7 @@ export function LocalizedArticleBody({ news }) {
           ))}
         </div>
       )}
+      <OutlookNote paragraphs={outlook} />
       {attribution.length > 0 && (
         <div className="source-note mt-8 space-y-1 border-t border-line/70 pt-4 text-left font-display text-[0.95rem] leading-7 italic break-words text-muted">
           {attribution.map((paragraph, index) => (
